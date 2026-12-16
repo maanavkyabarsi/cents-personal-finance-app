@@ -169,7 +169,7 @@ gcloud config set project YOUR_PROJECT_ID
 
 ### 3a. Create a Plaid account
 
-Sign up at [plaid.com](https://plaid.com/). The code targets the **Production** environment (`plaid.Environment.Production`), which requires a brief approval from Plaid. (To use Sandbox instead, change the environment in `get_plaid_client()` in `ingestion/main.py` and in `ingestion/set_webhook.py`.)
+Sign up at [plaid.com](https://plaid.com/). The code targets the **Production** environment (`PlaidEnvironment.PRODUCTION`), which requires a brief approval from Plaid. (To use Sandbox instead, change the environment in `get_plaid_client()` in `ingestion/main.py`.)
 
 ### 3b. Get your Plaid credentials
 

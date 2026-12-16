@@ -9,15 +9,10 @@ from datetime import datetime, timezone
 from dotenv import load_dotenv
 import functions_framework
 import json
-import plaid
-from plaid.api import plaid_api
-from plaid import ApiClient, Configuration
+from plaid import Plaid, PlaidEnvironment
 from google.cloud import bigquery
 from google.cloud import secretmanager
 from google.cloud import firestore
-from plaid.model.transactions_sync_request import TransactionsSyncRequest
-from plaid.model.accounts_get_request import AccountsGetRequest
-from plaid.model.webhook_verification_key_get_request import WebhookVerificationKeyGetRequest
 
 load_dotenv()
 project_id=os.getenv("PROJECT_ID")
@@ -50,15 +45,11 @@ def get_credentials():
 
 def get_plaid_client():
     plaid_client_id, plaid_secret = get_credentials()
-    configuration = plaid.Configuration(
-        host=plaid.Environment.Production,
-        api_key={
-            'clientId': plaid_client_id,
-            'secret': plaid_secret,
-        }
+    return Plaid(
+        environment=PlaidEnvironment.PRODUCTION,
+        client_id=plaid_client_id,
+        secret=plaid_secret,
     )
-    api_client = plaid.ApiClient(configuration)
-    return plaid_api.PlaidApi(api_client)
 
 
 # Plaid signs each webhook with an ES256 JWT in the Plaid-Verification header.
@@ -69,10 +60,8 @@ _webhook_key_cache = {}
 def get_webhook_verification_key(key_id):
     if key_id not in _webhook_key_cache:
         client = get_plaid_client()
-        response = client.webhook_verification_key_get(
-            WebhookVerificationKeyGetRequest(key_id=key_id)
-        )
-        _webhook_key_cache[key_id] = response.key.to_dict()
+        response = client.webhook.get_verification_key(key_id=key_id)
+        _webhook_key_cache[key_id] = response.key.dict()
     return _webhook_key_cache[key_id]
 
 def verify_webhook(token, raw_body):
@@ -126,22 +115,19 @@ def transactions_sync(item_id):
     cursor = get_cursor(item_id)
     if cursor:
         print(f"Cursor: {cursor}")
-        request = TransactionsSyncRequest(access_token=access_token, cursor=cursor)
         print("Using saved cursor")
     else:
-        request = TransactionsSyncRequest(access_token=access_token)
         print("No saved cursor found, starting fresh")
-    response = client.transactions_sync(request)
-
+    # An empty cursor starts from the beginning.
+    response = client.transactions.sync(access_token=access_token, cursor=cursor or "")
     added = list(response.added)
     modified = list(response.modified)
     removed_ids = [r.transaction_id for r in response.removed]
     while response.has_more:
-        request = TransactionsSyncRequest(
+        response = client.transactions.sync(
             access_token=access_token,
             cursor=response.next_cursor
         )
-        response = client.transactions_sync(request)
         added += response.added
         modified += response.modified
         removed_ids += [r.transaction_id for r in response.removed]
@@ -158,7 +144,7 @@ def write_to_bronze(transactions, removed_ids=None):
     now = datetime.now(timezone.utc).isoformat()
     rows_to_insert = [
         {
-            "raw_data": json.dumps(t.to_dict(), default=str),
+            "raw_data": json.dumps(t.dict(), default=str),
             "ingested_at": now
         }
         for t in transactions
@@ -199,7 +185,7 @@ def sync_accounts():
     rows = []
     for item_id in plaid_item_map:
         access_token = get_access_token(item_id=item_id)
-        response = client.accounts_get(AccountsGetRequest(access_token=access_token))
+        response = client.accounts.get(access_token=access_token)
         for a in response.accounts:
             rows.append({
                 "account_id": a.account_id,

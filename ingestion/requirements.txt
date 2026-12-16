@@ -2,6 +2,6 @@ functions-framework
 google-cloud-bigquery
 google-cloud-secret-manager
 google-cloud-firestore
-plaid-python
+plaid-python>=48,<49
 python-dotenv
 PyJWT[crypto]
