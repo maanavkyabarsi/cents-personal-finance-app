@@ -1,6 +1,6 @@
 'use client';
 import { auth } from '@/lib/firebase'
-import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider } from 'firebase/auth';
 import { FirebaseError } from 'firebase/app';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
@@ -23,6 +23,15 @@ export default function LoginPage() {
         router.replace(authorized ? "/" : "/unauthorized")
     }, [user, authorized, loading, router])
 
+    // Surface failures from a sign-in that finished via redirect. A successful
+    // one needs no handling here: onAuthStateChanged picks the user up.
+    useEffect(() => {
+        getRedirectResult(auth).catch((error) => {
+            console.error(error)
+            setError("Couldn't sign you in. Please try again.")
+        })
+    }, [])
+
     async function handleSignIn() {
         setPending(true)
         setError(null)
@@ -36,6 +45,21 @@ export default function LoginPage() {
             await signInWithPopup(auth, provider)
         } catch (error) {
             console.error(error)
+            // Popups can be blocked by the browser or an extension. A full-page
+            // redirect doesn't depend on them, so fall back to it. The page
+            // navigates away, so keep the button disabled until it does.
+            if (error instanceof FirebaseError && error.code === 'auth/popup-blocked') {
+                try {
+                    await signInWithRedirect(auth, provider)
+                    return
+                } catch (redirectError) {
+                    console.error(redirectError)
+                    setError("Couldn't sign you in. Please try again.")
+                    return
+                } finally {
+                    setPending(false)
+                }
+            }
             if (!(error instanceof FirebaseError && IGNORED_ERRORS.includes(error.code))) {
                 setError("Couldn't sign you in. Please try again.")
             }
