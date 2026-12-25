@@ -20,7 +20,7 @@ export function EventBadge({
           ? `In event "${name}" · also counted in monthly totals`
           : `In event "${name}" · not counted in monthly totals`
       }
-      className="ml-1.5 inline-block max-w-[110px] truncate rounded bg-primary-soft px-1.5 py-0.5 align-middle text-[10px] font-medium text-primary"
+      className="inline-block min-w-0 rounded bg-primary-soft px-1.5 py-0.5 align-middle text-[10px] font-medium text-primary [overflow-wrap:anywhere]"
     >
       {name || "Event"}
       {counted ? " · counted" : ""}
