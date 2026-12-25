@@ -17,7 +17,7 @@ export function Card({
   return (
     <section
       className={cx(
-        "rounded-2xl border border-border bg-surface shadow-[var(--shadow-sm)]",
+        "ui-card rounded-2xl border border-border bg-surface shadow-[var(--shadow-sm)]",
         className
       )}
     >
@@ -38,7 +38,7 @@ export function SectionHeading({
   return (
     <div className="flex items-start justify-between gap-4">
       <div>
-        <h2 className="text-base font-semibold text-text">{title}</h2>
+        <h2 className="text-base font-semibold text-text y2k:font-serif y2k:text-[26px] y2k:font-normal">{title}</h2>
         {subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}
       </div>
       {action}
@@ -131,14 +131,14 @@ export function Button({
       ? "bg-primary text-on-primary hover:bg-primary-strong shadow-[var(--shadow-sm)]"
       : variant === "ghost"
         ? "text-muted hover:bg-surface-hover hover:text-text"
-        : "border border-border bg-surface text-text hover:bg-surface-hover";
+        : "border border-border bg-surface text-text hover:bg-surface-hover y2k:border-border-strong y2k:bg-transparent";
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
       className={cx(
-        "inline-flex h-10 min-w-10 cursor-pointer items-center justify-center gap-2 rounded-xl px-3.5 text-sm font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex h-10 min-w-10 cursor-pointer items-center justify-center gap-2 rounded-xl px-3.5 text-sm font-medium transition-colors duration-200 y2k:rounded-full y2k:px-5 disabled:cursor-not-allowed disabled:opacity-50",
         styles,
         className
       )}

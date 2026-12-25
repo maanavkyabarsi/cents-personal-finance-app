@@ -437,7 +437,7 @@ export async function retrieve_transactions_primary_category_month(primary_categ
     }
 }
 
-export async function retrieve_recent_transactions(month_year: string, account_id?: string | null) {
+export async function retrieve_recent_transactions(month_year: string, account_id?: string | null, all = false) {
     try {
         const params: Record<string, string> = { month_year }
         let accountFilter = ''
@@ -469,7 +469,7 @@ export async function retrieve_recent_transactions(month_year: string, account_i
               AND COALESCE(pfc_detailed, '') != 'LOAN_PAYMENTS_CREDIT_CARD_PAYMENT'
               ${accountFilter}
             ORDER BY transaction_date DESC, transaction_id DESC
-            LIMIT 8
+            ${all ? '' : 'LIMIT 8'}
         `;
 
         const options = {

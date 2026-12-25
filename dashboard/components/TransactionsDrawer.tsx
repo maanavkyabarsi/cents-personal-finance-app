@@ -163,7 +163,7 @@ export function TransactionsDrawer({
       <aside className="animate-slide-in relative flex h-full w-full max-w-md flex-col pt-[var(--safe-t)] pr-[var(--safe-r)] pb-[var(--safe-b)] border-l border-border bg-surface shadow-[var(--shadow-lg)]">
         <header className="flex items-start gap-3 border-b border-border px-5 py-4">
           <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl y2k:text-text!"
             style={{ background: `${meta.color}1f`, color: meta.color }}
           >
             <CategoryIcon iconKey={meta.iconKey} size={20} />

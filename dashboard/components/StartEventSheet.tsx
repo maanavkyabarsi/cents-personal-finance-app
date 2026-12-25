@@ -15,14 +15,16 @@ const inputClass =
 // inline, or null on success (the parent closes the sheet).
 export function StartEventSheet({
   accountOptions,
+  initialName = "",
   onClose,
   onCreate,
 }: {
   accountOptions: AccountOption[];
+  initialName?: string;
   onClose: () => void;
   onCreate: (input: EventInput) => Promise<string | null>;
 }) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName);
   const [startDate, setStartDate] = useState(localToday);
   const [endDate, setEndDate] = useState("");
   const [accountIds, setAccountIds] = useState<Set<string>>(new Set());
