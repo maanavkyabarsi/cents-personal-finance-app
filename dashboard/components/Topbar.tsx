@@ -171,11 +171,11 @@ export function TopStrip({
       {onSignOut && (
         <button
           onClick={onSignOut}
-          aria-label="Log out"
+          aria-label="Log Out"
           className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border px-3 text-xs font-medium text-muted transition-colors hover:bg-surface-hover hover:text-text"
         >
           <LogOut size={14} />
-          <span className="max-sm:hidden">Log out</span>
+          <span className="max-sm:hidden">Log Out</span>
         </button>
       )}
       </div>

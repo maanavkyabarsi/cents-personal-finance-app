@@ -51,13 +51,8 @@ export function OverviewY2K({
 
   return (
     <div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.27fr)] lg:items-center">
-        <div className="relative z-20 flex items-center gap-5">
-          {filters}
-          <Art name="squiggle" className="hidden h-auto w-[150px] xl:block" />
-        </div>
-        <HeroCard month={month} overview={overview} />
-      </div>
+      <div className="relative z-20 mb-5">{filters}</div>
+      <HeroCard month={month} overview={overview} />
 
       <div
         className={cx(
@@ -174,7 +169,8 @@ function HeroCard({ month, overview }: { month: string; overview: DashboardOverv
   return (
     <div className="relative">
       <Art name="orbit" className="absolute -z-10 -right-[138px] -top-20 h-auto w-[230px] max-w-none lg:-right-[270px] lg:-top-12 lg:w-[430px]" />
-      <section className="ui-card px-6 py-6 shadow-[var(--shadow-md)] sm:px-9">
+      <section className="ui-card relative px-6 py-6 shadow-[var(--shadow-md)] sm:px-9">
+        <Art name="squiggle" className="absolute right-[24%] top-20 hidden h-auto w-[150px] lg:block" />
         <div className="flex justify-between gap-4 text-sm">
           <h1 className="text-[15px] text-text">Spent this month</h1>
           <span className="text-muted">

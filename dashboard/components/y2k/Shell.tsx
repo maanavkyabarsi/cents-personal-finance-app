@@ -80,7 +80,7 @@ export function Y2KShell({
 
   const classicButton = (className?: string) => (
     <Pill onClick={onSwitchUi} aria-label="Switch to the classic look" className={className}>
-      Classic
+      Classic View
     </Pill>
   );
 
@@ -93,13 +93,17 @@ export function Y2KShell({
           menuOpen ? "fixed inset-x-0 top-0" : "relative"
         )}
       >
-        {nav ? (
-          <button type="button" onClick={() => go("overview")} aria-label="cents, go to overview" className="cursor-pointer">
+        <div className="flex items-center gap-5">
+          {nav ? (
+            <button type="button" onClick={() => go("overview")} aria-label="cents, go to overview" className="cursor-pointer">
+              <Logo />
+            </button>
+          ) : (
             <Logo />
-          </button>
-        ) : (
-          <Logo />
-        )}
+          )}
+          {/* A change of look, not a page, so it sits apart from the nav. */}
+          {classicButton(cx("h-8! border-transparent! bg-surface-2 px-3.5! text-[13px]! text-muted!", nav && "max-lg:hidden"))}
+        </div>
 
         <div className="flex items-center gap-2">
           {themeButton}
@@ -117,9 +121,8 @@ export function Y2KShell({
                   </Pill>
                 ))}
               </nav>
-              {classicButton("max-lg:hidden")}
               <Pill onClick={nav.onSignOut} className="max-lg:hidden">
-                Log out
+                Log Out
               </Pill>
               <button
                 type="button"
@@ -138,9 +141,7 @@ export function Y2KShell({
                 )}
               </button>
             </>
-          ) : (
-            classicButton()
-          )}
+          ) : null}
         </div>
       </header>
 
@@ -169,7 +170,7 @@ export function Y2KShell({
           <div className="mt-auto flex gap-3">
             {classicButton("flex-1")}
             <Pill onClick={nav.onSignOut} className="flex-1">
-              Log out
+              Log Out
             </Pill>
           </div>
         </div>
