@@ -52,7 +52,7 @@ export function TaggedBadge({ original }: { original: string | null | undefined 
   return (
     <span
       title={`Originally ${prettyCategory(original ?? null)}`}
-      className="ml-1.5 rounded bg-surface-2 px-1.5 py-0.5 align-middle text-[10px] font-medium text-muted"
+      className="rounded bg-surface-2 px-1.5 py-0.5 align-middle text-[10px] font-medium text-muted"
     >
       Tagged
     </span>

@@ -107,7 +107,7 @@ export function RecentTransactions({
         return (
           <div
             key={t.transaction_id}
-            className="group flex items-center gap-3 border-t border-border py-2.5 first:border-t-0"
+            className="group flex items-start gap-3 border-t border-border py-2.5 first:border-t-0"
           >
             <span
               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-surface-2 text-[13px] font-semibold text-primary ${
@@ -117,49 +117,66 @@ export function RecentTransactions({
             >
               {title.charAt(0).toUpperCase()}
             </span>
-            <div className={`min-w-0 flex-1 ${dimmed ? "opacity-50" : ""}`}>
-              <p className="truncate text-[13px] font-medium text-text">{title}</p>
-              <p className="truncate text-[11.5px] text-subtle">
-                {prettyCategory(t.pfc_primary ?? null)}
-                {t.is_tagged && <TaggedBadge original={t.original_pfc_primary} />}
-                {t.event_id && <EventBadge name={t.event_name} counted={t.event_counted} />}
-              </p>
+            {/* Name and amount on top, details and actions below, so neither gets squeezed. */}
+            <div className="min-w-0 flex-1">
+              <div className="flex items-start justify-between gap-3">
+                <p
+                  className={`min-w-0 text-[13px] font-medium text-text [overflow-wrap:anywhere] ${
+                    dimmed ? "opacity-50" : ""
+                  }`}
+                >
+                  {title}
+                </p>
+                <span
+                  className={`num shrink-0 text-[13px] font-medium ${
+                    refund ? "text-accent" : "text-text"
+                  } ${t.is_ignored ? "line-through opacity-50" : ""}`}
+                >
+                  {refund ? "+" : "−"}
+                  {currencyCents(Math.abs(amt))}
+                </span>
+              </div>
+              <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <div
+                  className={`flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[11.5px] text-subtle ${
+                    dimmed ? "opacity-50" : ""
+                  }`}
+                >
+                  <span>
+                    {dayLabel(dateStr(t.transaction_date))} ·{" "}
+                    {prettyCategory(t.pfc_primary ?? null)}
+                  </span>
+                  {t.is_tagged && <TaggedBadge original={t.original_pfc_primary} />}
+                  {t.event_id && <EventBadge name={t.event_name} counted={t.event_counted} />}
+                </div>
+                <div className="ml-auto flex shrink-0 items-center gap-1">
+                  <CategoryTagMenu
+                    isTagged={!!t.is_tagged}
+                    disabled={pending.has(t.transaction_id)}
+                    label={`Tag category for ${title}`}
+                    onSelect={(c) => tag(t, c)}
+                    className="w-[72px] text-[11.5px]"
+                  />
+                  <EventMoveMenu
+                    events={events}
+                    currentEventId={t.event_id}
+                    disabled={pending.has(t.transaction_id)}
+                    label={`Move ${title} to an event`}
+                    onSelect={(id) => move(t, id)}
+                    className="w-[76px] text-[11.5px]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => toggle(t)}
+                    disabled={pending.has(t.transaction_id)}
+                    aria-label={`${t.is_ignored ? "Restore" : "Ignore"} ${title}`}
+                    className="shrink-0 cursor-pointer rounded-md px-1.5 py-1 text-[11.5px] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-text disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {t.is_ignored ? "Restore" : "Ignore"}
+                  </button>
+                </div>
+              </div>
             </div>
-            <span className="w-[52px] shrink-0 text-[11.5px] text-subtle">
-              {dayLabel(dateStr(t.transaction_date))}
-            </span>
-            <span
-              className={`num shrink-0 text-[13px] font-medium ${
-                refund ? "text-accent" : "text-text"
-              } ${t.is_ignored ? "line-through opacity-50" : ""}`}
-            >
-              {refund ? "+" : "−"}
-              {currencyCents(Math.abs(amt))}
-            </span>
-            <CategoryTagMenu
-              isTagged={!!t.is_tagged}
-              disabled={pending.has(t.transaction_id)}
-              label={`Tag category for ${title}`}
-              onSelect={(c) => tag(t, c)}
-              className="max-w-[64px] text-[11.5px]"
-            />
-            <EventMoveMenu
-              events={events}
-              currentEventId={t.event_id}
-              disabled={pending.has(t.transaction_id)}
-              label={`Move ${title} to an event`}
-              onSelect={(id) => move(t, id)}
-              className="max-w-[56px] text-[11.5px]"
-            />
-            <button
-              type="button"
-              onClick={() => toggle(t)}
-              disabled={pending.has(t.transaction_id)}
-              aria-label={`${t.is_ignored ? "Restore" : "Ignore"} ${title}`}
-              className="shrink-0 cursor-pointer rounded-md px-1.5 py-1 text-[11.5px] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-text disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {t.is_ignored ? "Restore" : "Ignore"}
-            </button>
           </div>
         );
       })}
