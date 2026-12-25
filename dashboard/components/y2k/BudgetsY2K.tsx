@@ -4,7 +4,8 @@ import { useState, type ReactNode } from "react";
 import { budgetStatus, type BudgetStatus } from "@/lib/derive";
 import { currency, currencyCents, percent, prettyCategory } from "@/lib/format";
 import { cx } from "../primitives";
-import { ART } from "./art";
+import { useTheme } from "@/lib/useTheme";
+import { artSrc } from "./art";
 import { Art, ChromeBar, Pill, Title } from "./ui";
 
 const STATUS: Record<BudgetStatus, { label: string; tone: string }> = {
@@ -49,7 +50,7 @@ export function BudgetsY2K({
     <div>
       <div className="relative flex items-center justify-between lg:justify-center">
         <Title>Budgets</Title>
-        <Art name="star" className="h-auto w-24 lg:absolute lg:left-0 lg:top-0 lg:w-32" />
+        <Art name="star" className="-my-6 mr-6 h-auto w-16 lg:absolute lg:-top-6 lg:left-2 lg:my-0 lg:w-[104px]" />
       </div>
       <div className="mt-5 flex lg:justify-center">{filters}</div>
 
@@ -212,6 +213,7 @@ function BudgetEditor({
 }
 
 function Ring({ ratio }: { ratio: number }) {
+  const [theme] = useTheme();
   const r = 104;
   const shown = Math.min(Math.max(ratio, 0), 1);
   const angle = shown * 2 * Math.PI - Math.PI / 2;
@@ -239,11 +241,11 @@ function Ring({ ratio }: { ratio: number }) {
         className="transition-[stroke-dasharray] duration-500"
       />
       <image
-        href={ART.sparkle.src}
-        x={120 + r * Math.cos(angle) - 22}
-        y={120 + r * Math.sin(angle) - 22}
-        width="44"
-        height="44"
+        href={artSrc("sparkle", theme)}
+        x={120 + r * Math.cos(angle) - 25}
+        y={120 + r * Math.sin(angle) - 25}
+        width="50"
+        height="50"
       />
     </svg>
   );

@@ -276,18 +276,13 @@ html[data-ui="y2k"] {
   --shadow-md: 0 12px 38px rgba(110, 100, 220, 0.2);
   --shadow-lg: 0 20px 60px rgba(60, 50, 140, 0.25);
 
+  /* Tint over the silk so text stays readable. */
+  --veil: rgba(244, 245, 251, 0.45);
   --glass: linear-gradient(150deg, rgba(255, 255, 255, 0.78), rgba(232, 230, 255, 0.52));
   --holo: conic-gradient(from 210deg, #9ed8f5, #c9a9f5, #f2b6e4, #b3b4ff, #9ed8f5);
   --ring-a: #4f60b8;
   --ring-b: #a99cf0;
   --chrome: linear-gradient(180deg, #7383cc, #1c2766 55%, #4a59a8);
-  --wordmark: linear-gradient(180deg, #51609f, #0e1330 45%, #6474b5 60%, #171d45);
-  --silk:
-    radial-gradient(55% 40% at 12% 8%, rgba(244, 170, 232, 0.55), transparent 70%),
-    radial-gradient(40% 50% at 38% 0%, rgba(150, 196, 245, 0.5), transparent 70%),
-    radial-gradient(45% 45% at 92% 60%, rgba(160, 232, 240, 0.5), transparent 70%),
-    radial-gradient(50% 45% at 68% 100%, rgba(178, 152, 250, 0.5), transparent 70%),
-    linear-gradient(155deg, #fafaff, #e9ebf8 45%, #f8f7ff 60%, #e8e9f8);
 }
 html[data-ui="y2k"].dark {
   --bg: #030308;
@@ -316,19 +311,12 @@ html[data-ui="y2k"].dark {
   --shadow-md: 0 0 44px rgba(124, 112, 250, 0.36);
   --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.7);
 
+  --veil: rgba(3, 3, 8, 0.4);
   --glass: linear-gradient(150deg, rgba(96, 98, 150, 0.32), rgba(16, 15, 38, 0.6) 55%, rgba(50, 40, 96, 0.4));
   --holo: conic-gradient(from 210deg, #6fb7e8, #8d6be0, #b18be8, #5f6fd8, #6fb7e8);
   --ring-a: #7f8dc4;
   --ring-b: #eceeff;
   --chrome: linear-gradient(180deg, #7d8ad0, #f3f5ff 45%, #8e98dc);
-  --wordmark: linear-gradient(180deg, #dfe6ff, #6d7cb8 42%, #f4f6ff 58%, #7a86c4);
-  --silk:
-    radial-gradient(38% 32% at 14% 12%, rgba(140, 26, 122, 0.55), transparent 70%),
-    radial-gradient(26% 40% at 36% 14%, rgba(48, 92, 170, 0.5), transparent 70%),
-    radial-gradient(45% 30% at 74% 26%, rgba(92, 22, 96, 0.5), transparent 70%),
-    radial-gradient(40% 38% at 30% 72%, rgba(12, 88, 90, 0.4), transparent 70%),
-    radial-gradient(40% 40% at 88% 92%, rgba(74, 40, 190, 0.5), transparent 70%),
-    linear-gradient(155deg, #030308, #15162a 38%, #040409 52%, #131427 74%, #030308);
 }
 html[data-ui="y2k"] body {
   /* Viaoda's "ct" ligature; browsers drop ligatures on letter-spaced text unless forced. */
@@ -358,7 +346,7 @@ html[data-ui="y2k"] .ui-card {
   border-color: transparent;
   border-radius: 26px;
   background: var(--glass);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(22px);
 }
 /* Holographic hairline: a gradient box with its middle masked out. */
 html[data-ui="y2k"] .ui-card::before {
@@ -370,4 +358,31 @@ html[data-ui="y2k"] .ui-card::before {
   background: var(--holo);
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
+}
+html[data-ui="y2k"] .y2k-silk[data-silk="overview"] {
+  --veil: color-mix(in srgb, var(--bg) 52%, transparent);
+}
+/* Silk backgrounds; their edges are transparent and fade into --bg. */
+html[data-ui="y2k"] .y2k-silk {
+  background-color: var(--bg);
+  background-position: top center;
+  background-size: cover;
+}
+html[data-ui="y2k"] .y2k-silk[data-silk="overview"] {
+  background-image: linear-gradient(var(--veil), var(--veil)), url("/art/silk-overview-light.webp");
+}
+html[data-ui="y2k"].dark .y2k-silk[data-silk="overview"] {
+  background-image: linear-gradient(var(--veil), var(--veil)), url("/art/silk-overview-dark.webp");
+}
+html[data-ui="y2k"] .y2k-silk[data-silk="budgets"] {
+  background-image: linear-gradient(var(--veil), var(--veil)), url("/art/silk-budgets-light.webp");
+}
+html[data-ui="y2k"].dark .y2k-silk[data-silk="budgets"] {
+  background-image: linear-gradient(var(--veil), var(--veil)), url("/art/silk-budgets-dark.webp");
+}
+html[data-ui="y2k"] .y2k-silk[data-silk="events"] {
+  background-image: linear-gradient(var(--veil), var(--veil)), url("/art/silk-events-light.webp");
+}
+html[data-ui="y2k"].dark .y2k-silk[data-silk="events"] {
+  background-image: linear-gradient(var(--veil), var(--veil)), url("/art/silk-events-dark.webp");
 }

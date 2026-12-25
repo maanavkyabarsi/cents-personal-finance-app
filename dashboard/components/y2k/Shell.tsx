@@ -3,9 +3,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { ViewId } from "@/lib/types";
 import type { Theme } from "@/lib/useTheme";
-import { Close, Moon, RingMark, Sun } from "../icons";
+import { Close, Moon, Sun } from "../icons";
 import { cx } from "../primitives";
-import { Art, Backdrop, Pill } from "./ui";
+import { Art, Backdrop, Pill, type Silk } from "./ui";
 
 const NAV: { id: ViewId; label: string }[] = [
   { id: "categories", label: "Categories" },
@@ -14,13 +14,21 @@ const NAV: { id: ViewId; label: string }[] = [
   { id: "events", label: "Events" },
 ];
 
+// The Figma file has three silk backgrounds; pages without their own reuse one.
+const SILK: Record<ViewId, Silk> = {
+  overview: "overview",
+  transactions: "overview",
+  categories: "budgets",
+  budgets: "budgets",
+  events: "events",
+};
+
 function Logo() {
   return (
     <span className="flex items-center gap-2.5">
-      <RingMark size={28} className="text-warning" />
-      <span className="bg-[image:var(--wordmark)] bg-clip-text text-[31px] font-extrabold leading-none tracking-[0.01em] text-transparent">
-        cents
-      </span>
+      <Art name="mark" className="h-9 w-9" />
+      <Art name="wordmark" className="h-[26px] w-auto" />
+      <span className="sr-only">cents</span>
     </span>
   );
 }
@@ -40,6 +48,7 @@ export function Y2KShell({
   children: ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const silk = SILK[nav?.active ?? "overview"];
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -77,7 +86,7 @@ export function Y2KShell({
 
   return (
     <div className="relative isolate flex min-h-dvh flex-col overflow-x-clip">
-      <Backdrop />
+      <Backdrop silk={silk} />
       <header
         className={cx(
           "z-40 mx-auto flex w-full max-w-[1440px] items-center justify-between pt-[calc(1.25rem+var(--safe-t))] pl-[max(1.25rem,var(--safe-l))] pr-[max(1.25rem,var(--safe-r))] lg:px-12",
@@ -136,7 +145,7 @@ export function Y2KShell({
       </header>
 
       {nav && menuOpen && (
-        <div className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-bg bg-[image:var(--silk)] px-5 pt-[calc(6.5rem+var(--safe-t))] pb-[calc(2rem+var(--safe-b))] lg:hidden">
+        <div data-silk={silk} className="y2k-silk fixed inset-0 z-30 flex flex-col overflow-y-auto px-5 pt-[calc(6.5rem+var(--safe-t))] pb-[calc(2rem+var(--safe-b))] lg:hidden">
           <nav aria-label="Primary" className="mb-8">
             {[{ id: "overview" as ViewId, label: "Overview" }, ...NAV].map(({ id, label }) => {
               const on = nav.active === id;
@@ -152,7 +161,7 @@ export function Y2KShell({
                   )}
                 >
                   {label}
-                  {on && <Art name="sparkle" className="h-6 w-6" />}
+                  {on && <Art name="sparkle" className="h-8 w-8" />}
                 </button>
               );
             })}

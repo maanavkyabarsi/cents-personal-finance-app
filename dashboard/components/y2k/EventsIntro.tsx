@@ -11,7 +11,7 @@ export function EventsIntro({ onStart }: { onStart: (name: string) => void }) {
     <div className="relative mb-10">
       <div className="pointer-events-none absolute -top-4 right-0 flex items-start lg:right-6 lg:gap-24" aria-hidden>
         <Art name="flower" className="mt-7 h-auto w-11 lg:mt-6 lg:w-[180px]" />
-        <Art name="star" className="h-auto w-20 lg:w-[280px]" />
+        <Art name="orbit-events" className="h-auto w-20 lg:w-[280px]" />
       </div>
       <Title>Events</Title>
       <p className="mt-3 max-w-[520px] text-[15px] leading-relaxed text-text lg:text-base">

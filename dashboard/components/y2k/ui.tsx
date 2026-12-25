@@ -3,12 +3,15 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { cx } from "../primitives";
-import { ART } from "./art";
+import { useTheme } from "@/lib/useTheme";
+import { ART, artSrc, type ArtName } from "./art";
 
-export function Art({ name, className }: { name: keyof typeof ART; className?: string }) {
+export function Art({ name, className }: { name: ArtName; className?: string }) {
+  const [theme] = useTheme();
   return (
     <Image
       {...ART[name]}
+      src={artSrc(name, theme)}
       alt=""
       aria-hidden
       unoptimized
@@ -17,8 +20,10 @@ export function Art({ name, className }: { name: keyof typeof ART; className?: s
   );
 }
 
-export function Backdrop() {
-  return <div className="fixed inset-0 -z-10 bg-bg bg-[image:var(--silk)]" aria-hidden />;
+export type Silk = "overview" | "budgets" | "events";
+
+export function Backdrop({ silk }: { silk: Silk }) {
+  return <div className="y2k-silk fixed inset-0 -z-10" data-silk={silk} aria-hidden />;
 }
 
 export function Pill({

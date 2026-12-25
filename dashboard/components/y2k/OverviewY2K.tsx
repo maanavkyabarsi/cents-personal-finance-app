@@ -173,7 +173,7 @@ function HeroCard({ month, overview }: { month: string; overview: DashboardOverv
 
   return (
     <div className="relative">
-      <Art name="star" className="absolute -z-10 -right-32 -top-14 h-auto w-[210px] lg:-right-28 lg:top-0 lg:w-[270px]" />
+      <Art name="orbit" className="absolute -z-10 -right-[138px] -top-20 h-auto w-[230px] max-w-none lg:-right-[270px] lg:-top-12 lg:w-[430px]" />
       <section className="ui-card px-6 py-6 shadow-[var(--shadow-md)] sm:px-9">
         <div className="flex justify-between gap-4 text-sm">
           <h1 className="text-[15px] text-text">Spent this month</h1>
