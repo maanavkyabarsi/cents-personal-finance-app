@@ -69,7 +69,7 @@ export interface Account {
   subtype: string | null;
 }
 
-export type ViewId = "overview" | "categories" | "budgets" | "events";
+export type ViewId = "overview" | "categories" | "budgets" | "events" | "transactions";
 
 export interface EventInput {
   name: string;

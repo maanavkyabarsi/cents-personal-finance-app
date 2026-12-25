@@ -2,6 +2,8 @@
 
 /* Landscape phones and other short viewports. */
 @custom-variant short (@media (max-height: 500px));
+/* Styles that apply only while the Y2K look is on (data-ui on <html>, lib/useUiStyle.ts). */
+@custom-variant y2k (&:where([data-ui="y2k"] *));
 
 /* ------------------------------------------------------------------ *
  * Design tokens — semantic, theme-aware.
@@ -239,4 +241,133 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* ------------------------------------------------------------------ *
+ * Y2K look. Same token names as Classic, so shared components follow it.
+ * ------------------------------------------------------------------ */
+html[data-ui="y2k"] {
+  --font-inter: var(--font-jakarta);
+  --font-fraunces: var(--font-viaoda);
+
+  --bg: #f4f5fb;
+  --surface: #fafaff;
+  --surface-2: rgba(70, 70, 150, 0.09);
+  --surface-hover: rgba(70, 70, 150, 0.12);
+  --border: rgba(30, 32, 80, 0.16);
+  --border-strong: rgba(30, 32, 80, 0.5);
+  --text: #0e1024;
+  --text-muted: #454762;
+  --text-subtle: #5b5d78;
+  --primary: #1c2348;
+  --primary-strong: #2c366b;
+  --primary-soft: rgba(104, 98, 220, 0.14);
+  --on-primary: #ffffff;
+  --green-mid: #0c6f4b;
+  --green-soft: rgba(12, 111, 75, 0.14);
+  --accent: #0c6f4b;
+  --accent-soft: rgba(12, 111, 75, 0.12);
+  --warning: #5146b0;
+  --warning-soft: rgba(81, 70, 176, 0.12);
+  --danger: #a02477;
+  --danger-soft: rgba(160, 36, 119, 0.12);
+  --ring: rgba(81, 70, 176, 0.5);
+  --shadow-sm: 0 8px 30px rgba(110, 100, 220, 0.12);
+  --shadow-md: 0 12px 38px rgba(110, 100, 220, 0.2);
+  --shadow-lg: 0 20px 60px rgba(60, 50, 140, 0.25);
+
+  --glass: linear-gradient(150deg, rgba(255, 255, 255, 0.78), rgba(232, 230, 255, 0.52));
+  --holo: conic-gradient(from 210deg, #9ed8f5, #c9a9f5, #f2b6e4, #b3b4ff, #9ed8f5);
+  --ring-a: #4f60b8;
+  --ring-b: #a99cf0;
+  --chrome: linear-gradient(180deg, #7383cc, #1c2766 55%, #4a59a8);
+  --wordmark: linear-gradient(180deg, #51609f, #0e1330 45%, #6474b5 60%, #171d45);
+  --silk:
+    radial-gradient(55% 40% at 12% 8%, rgba(244, 170, 232, 0.55), transparent 70%),
+    radial-gradient(40% 50% at 38% 0%, rgba(150, 196, 245, 0.5), transparent 70%),
+    radial-gradient(45% 45% at 92% 60%, rgba(160, 232, 240, 0.5), transparent 70%),
+    radial-gradient(50% 45% at 68% 100%, rgba(178, 152, 250, 0.5), transparent 70%),
+    linear-gradient(155deg, #fafaff, #e9ebf8 45%, #f8f7ff 60%, #e8e9f8);
+}
+html[data-ui="y2k"].dark {
+  --bg: #030308;
+  --surface: #11111f;
+  --surface-2: rgba(200, 205, 255, 0.1);
+  --surface-hover: rgba(200, 205, 255, 0.13);
+  --border: rgba(215, 220, 255, 0.17);
+  --border-strong: rgba(225, 228, 255, 0.5);
+  --text: #ffffff;
+  --text-muted: #bfc1d8;
+  --text-subtle: #a0a2bd;
+  --primary: #e6e9ff;
+  --primary-strong: #ffffff;
+  --primary-soft: rgba(170, 176, 255, 0.18);
+  --on-primary: #0b0c1c;
+  --green-mid: #74e3b0;
+  --green-soft: rgba(116, 227, 176, 0.18);
+  --accent: #74e3b0;
+  --accent-soft: rgba(116, 227, 176, 0.16);
+  --warning: #bdbcff;
+  --warning-soft: rgba(189, 188, 255, 0.16);
+  --danger: #f29ad6;
+  --danger-soft: rgba(242, 154, 214, 0.16);
+  --ring: rgba(189, 188, 255, 0.6);
+  --shadow-sm: 0 0 34px rgba(104, 92, 230, 0.2);
+  --shadow-md: 0 0 44px rgba(124, 112, 250, 0.36);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.7);
+
+  --glass: linear-gradient(150deg, rgba(96, 98, 150, 0.32), rgba(16, 15, 38, 0.6) 55%, rgba(50, 40, 96, 0.4));
+  --holo: conic-gradient(from 210deg, #6fb7e8, #8d6be0, #b18be8, #5f6fd8, #6fb7e8);
+  --ring-a: #7f8dc4;
+  --ring-b: #eceeff;
+  --chrome: linear-gradient(180deg, #7d8ad0, #f3f5ff 45%, #8e98dc);
+  --wordmark: linear-gradient(180deg, #dfe6ff, #6d7cb8 42%, #f4f6ff 58%, #7a86c4);
+  --silk:
+    radial-gradient(38% 32% at 14% 12%, rgba(140, 26, 122, 0.55), transparent 70%),
+    radial-gradient(26% 40% at 36% 14%, rgba(48, 92, 170, 0.5), transparent 70%),
+    radial-gradient(45% 30% at 74% 26%, rgba(92, 22, 96, 0.5), transparent 70%),
+    radial-gradient(40% 38% at 30% 72%, rgba(12, 88, 90, 0.4), transparent 70%),
+    radial-gradient(40% 40% at 88% 92%, rgba(74, 40, 190, 0.5), transparent 70%),
+    linear-gradient(155deg, #030308, #15162a 38%, #040409 52%, #131427 74%, #030308);
+}
+html[data-ui="y2k"] body {
+  /* Viaoda's "ct" ligature; browsers drop ligatures on letter-spaced text unless forced. */
+  font-feature-settings: "liga" 1, "dlig" 1;
+}
+/* Figures in rows use the sans face; only large amounts use the display serif. */
+html[data-ui="y2k"] :is(.num, .tnum) {
+  font-feature-settings: "tnum" 1;
+}
+html[data-ui="y2k"] :is(.num, .tnum):not(.font-serif, .y2k\:font-serif) {
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+html[data-ui="y2k"] .font-serif,
+html[data-ui="y2k"] .y2k\:font-serif {
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+/* The global `* { border-color }` rule is unlayered, so it beats border-color utilities. */
+html[data-ui="y2k"] :is(.border-border-strong, .lg\:border-border-strong, .y2k\:border-border-strong) {
+  border-color: var(--border-strong);
+}
+html[data-ui="y2k"] .border-primary {
+  border-color: var(--primary);
+}
+html[data-ui="y2k"] .ui-card {
+  position: relative;
+  border-color: transparent;
+  border-radius: 26px;
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+}
+/* Holographic hairline: a gradient box with its middle masked out. */
+html[data-ui="y2k"] .ui-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.2px;
+  border-radius: inherit;
+  background: var(--holo);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
 }

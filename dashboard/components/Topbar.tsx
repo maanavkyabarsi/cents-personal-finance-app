@@ -10,7 +10,7 @@ export interface AccountOption {
   label: string;
 }
 
-function AccountSelect({
+export function AccountSelect({
   options,
   value,
   onChange,
@@ -54,7 +54,7 @@ function AccountSelect({
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex h-9 max-w-[min(200px,50vw)] cursor-pointer items-center gap-1.5 rounded-[10px] border border-border px-3 text-[13px] font-medium text-muted transition-colors hover:bg-surface-hover hover:text-text"
+        className="flex h-9 max-w-[min(200px,50vw)] cursor-pointer items-center gap-1.5 rounded-[10px] border border-border px-3 text-[13px] font-medium text-muted transition-colors hover:bg-surface-hover hover:text-text y2k:h-[42px] y2k:rounded-full y2k:border-border-strong y2k:px-4 y2k:text-sm y2k:text-text"
       >
         <span className="truncate">{current}</span>
         <ChevronDown size={14} className="shrink-0 text-subtle" />
@@ -127,10 +127,12 @@ export function TopStrip({
   theme,
   onSetTheme,
   onSignOut,
+  onSwitchUi,
 }: {
   theme: "light" | "dark";
   onSetTheme: (t: "light" | "dark") => void;
   onSignOut?: () => void;
+  onSwitchUi: () => void;
 }) {
   return (
     <div className="sticky top-0 z-30 flex h-[var(--topbar-total)] items-center justify-between border-b border-border bg-bg/90 pt-[var(--safe-t)] pl-[max(1.25rem,var(--safe-l))] pr-[max(1.25rem,var(--safe-r))] backdrop-blur max-lg:short:static lg:px-10">
@@ -159,13 +161,21 @@ export function TopStrip({
           </button>
         ))}
       </div>
+      <button
+        onClick={onSwitchUi}
+        aria-label="Switch to the Y2K look"
+        className="flex h-8 cursor-pointer items-center rounded-full border border-border px-3 text-xs font-medium text-muted transition-colors hover:bg-surface-hover hover:text-text"
+      >
+        Y2K
+      </button>
       {onSignOut && (
         <button
           onClick={onSignOut}
+          aria-label="Log out"
           className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border px-3 text-xs font-medium text-muted transition-colors hover:bg-surface-hover hover:text-text"
         >
           <LogOut size={14} />
-          Log out
+          <span className="max-sm:hidden">Log out</span>
         </button>
       )}
       </div>

@@ -24,6 +24,13 @@ import { Button, Card, EmptyState, Skeleton } from "./primitives";
 import { OverviewView } from "./views/OverviewView";
 import { CategoriesView } from "./views/CategoriesView";
 import { BudgetsView } from "./views/BudgetsView";
+import { BudgetsY2K } from "./y2k/BudgetsY2K";
+import { EventsIntro } from "./y2k/EventsIntro";
+import { Filters } from "./y2k/Filters";
+import { OverviewY2K } from "./y2k/OverviewY2K";
+import { Y2KShell } from "./y2k/Shell";
+import { TransactionsY2K } from "./y2k/TransactionsY2K";
+import { Title } from "./y2k/ui";
 import { authFetch } from "@/lib/authFetch";
 import {
   applySpendDeltas,
@@ -37,6 +44,7 @@ import {
   type SpendState,
 } from "@/lib/optimistic";
 import { useTheme } from "@/lib/useTheme";
+import { useUiStyle } from "@/lib/useUiStyle";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
@@ -45,6 +53,7 @@ const VIEW_META: Record<ViewId, { title: string }> = {
   categories: { title: "Categories" },
   budgets: { title: "Budgets" },
   events: { title: "Events" },
+  transactions: { title: "Transactions" },
 };
 
 export function Dashboard() {
@@ -52,7 +61,10 @@ export function Dashboard() {
   const [loadError, setLoadError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
-  const [view, setView] = useState<ViewId>("overview");
+  const [ui, setUi] = useUiStyle();
+  const [selectedView, setView] = useState<ViewId>("overview");
+  // Only the Y2K look has a Transactions page; Classic lists them on Overview.
+  const view = ui === "classic" && selectedView === "transactions" ? "overview" : selectedView;
   const [month, setMonth] = useState<string>("");
   const [theme, setThemeMode] = useTheme();
   const [drawer, setDrawer] = useState<DrawerTarget | null>(null);
@@ -72,6 +84,7 @@ export function Dashboard() {
   const [events, setEvents] = useState<EventRecord[] | null>(null);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const [startSheetOpen, setStartSheetOpen] = useState(false);
+  const [startName, setStartName] = useState("");
   // Bumped after an ignore/unignore so totals and transaction lists refetch.
   const [dataVersion, setDataVersion] = useState(0);
   // Mirror of `summaries` so optimistic updates can compute from the latest value
@@ -238,7 +251,9 @@ export function Dashboard() {
     return m;
   }, [summaries]);
 
-  const recentKey = `${effectiveMonth}__${accountId ?? ""}`;
+  // Y2K has a full transactions page, so it loads the whole month; Classic shows the latest few.
+  const allRecent = ui === "y2k";
+  const recentKey = `${effectiveMonth}__${accountId ?? ""}__${allRecent ? "all" : "latest"}`;
 
   useEffect(() => {
     if (!effectiveMonth) return;
@@ -246,7 +261,7 @@ export function Dashboard() {
     const startedAt = Date.now();
     const url = `/api/transactions/recent?month_year=${effectiveMonth}${
       accountId ? `&account_id=${encodeURIComponent(accountId)}` : ""
-    }`;
+    }${allRecent ? "&all=1" : ""}`;
     authFetch(url)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data: TransactionRow[]) => {
@@ -262,7 +277,7 @@ export function Dashboard() {
     return () => {
       cancelled = true;
     };
-  }, [effectiveMonth, accountId, recentKey, dataVersion, pending]);
+  }, [effectiveMonth, accountId, allRecent, recentKey, dataVersion, pending]);
 
   const recentRows = recent && recent.key === recentKey ? recent.rows : null;
 
@@ -606,12 +621,182 @@ export function Dashboard() {
   const loading = rows === null;
   const empty = !loading && (rows?.length ?? 0) === 0;
 
+  const openStartSheet = (name = "") => {
+    setStartName(name);
+    setStartSheetOpen(true);
+  };
+
+  // Shown instead of any view until there is data to work with.
+  const blocked = loadError && empty ? (
+      <Card>
+        <EmptyState
+          icon={<Alert size={24} />}
+          title="Couldn't load your data"
+          message="We couldn't reach the spending API. Check that the dashboard is configured with BigQuery credentials, then retry."
+        />
+        <div className="flex justify-center pb-8">
+          <Button variant="primary" onClick={() => load(true)}>
+            Retry
+          </Button>
+        </div>
+      </Card>
+    ) : loading ? (
+      <LoadingState />
+    ) : empty ? (
+      <Card>
+        <EmptyState
+          icon={<Alert size={24} />}
+          title="No spending data yet"
+          message="Once the pipeline syncs transactions into BigQuery, your spending and budgets will appear here."
+        />
+      </Card>
+    ) : null;
+
+  const overlays = (
+    <>
+      <TransactionsDrawer
+        target={drawer}
+        onClose={() => setDrawer(null)}
+        version={dataVersion}
+        pending={pending}
+        onToggleIgnore={handleToggleIgnore}
+        onTagCategory={handleTagCategory}
+        events={eventList}
+        onMoveToEvent={handleMoveToEvent}
+      />
+      {startSheetOpen && (
+        <StartEventSheet
+          accountOptions={accountOptions}
+          initialName={startName}
+          onClose={() => setStartSheetOpen(false)}
+          onCreate={handleCreateEvent}
+        />
+      )}
+      <Toast toast={toast} onDismiss={() => setToast(null)} />
+    </>
+  );
+
+  if (ui === "y2k") {
+    const filterProps = {
+      months,
+      month: effectiveMonth,
+      onMonthChange: setMonth,
+      accountOptions,
+      accountId,
+      onAccountChange: setAccountId,
+      onRefresh: () => {
+        void load(true);
+        void loadEvents();
+        setDataVersion((v) => v + 1);
+      },
+      refreshing,
+    };
+    const filters = <Filters {...filterProps} />;
+    const actions = {
+      events: eventList,
+      onToggleIgnore: handleToggleIgnore,
+      onTagCategory: handleTagCategory,
+      onMoveToEvent: handleMoveToEvent,
+    };
+    return (
+      <>
+        <Y2KShell
+          theme={theme}
+          onSetTheme={setThemeMode}
+          onSwitchUi={() => setUi("classic")}
+          nav={{
+            active: view,
+            onSelect: (v) => {
+              setSelectedEventId(null);
+              setView(v);
+            },
+            onSignOut: () => signOut(auth),
+          }}
+        >
+          <div key={view} className="animate-fade-in">
+            {blocked ? (
+              blocked
+            ) : view === "overview" ? (
+              <OverviewY2K
+                key={`${effectiveMonth}__${accountId ?? ""}`}
+                filters={
+                  <Filters
+                    {...filterProps}
+                    event={{ live: liveEvent, onStart: () => openStartSheet(), onOpen: openEvent }}
+                  />
+                }
+                month={effectiveMonth}
+                summaries={summaries}
+                overview={overview}
+                recent={recentRows}
+                accountId={accountId}
+                onOpenCategory={openCategory}
+                onViewCategories={() => setView("categories")}
+                onViewTransactions={() => setView("transactions")}
+                {...actions}
+              />
+            ) : view === "categories" ? (
+              <>
+                <Title>Categories</Title>
+                <div className="mb-8 mt-5">{filters}</div>
+                <CategoriesView month={effectiveMonth} summaries={summaries} onOpenCategory={openCategory} />
+              </>
+            ) : view === "transactions" ? (
+              <TransactionsY2K filters={filters} rows={recentRows} {...actions} />
+            ) : view === "events" ? (
+              <>
+                {!selectedEventId && (
+                  <>
+                    <EventsIntro onStart={openStartSheet} />
+                    {liveEvent && (
+                      <EventBar
+                        event={liveEvent}
+                        onOpen={() => openEvent(liveEvent.event_id)}
+                        onEnd={() => handleUpdateEvent(liveEvent.event_id, { end: true })}
+                      />
+                    )}
+                  </>
+                )}
+                <EventsView
+                  events={events}
+                  selectedId={selectedEventId}
+                  onSelect={setSelectedEventId}
+                  version={dataVersion}
+                  accountLabel={accountLabel}
+                  onStart={() => openStartSheet()}
+                  onUpdate={handleUpdateEvent}
+                  onDelete={handleDeleteEvent}
+                  onRemoveTransaction={handleRemoveFromEvent}
+                  onRefresh={filterProps.onRefresh}
+                  refreshing={refreshing}
+                />
+              </>
+            ) : (
+              <BudgetsY2K
+                filters={filters}
+                categories={allCategories}
+                budgets={budgets}
+                spentByCategory={spentByCategory}
+                overallBudget={overallBudget}
+                overallSpent={overallSpent}
+                onSave={handleSave}
+                onSaveOverall={handleSaveOverall}
+              />
+            )}
+          </div>
+        </Y2KShell>
+        {overlays}
+      </>
+    );
+  }
+
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
       <TopStrip
         theme={theme}
         onSetTheme={setThemeMode}
         onSignOut={() => signOut(auth)}
+        onSwitchUi={() => setUi("y2k")}
       />
 
       <div className="flex min-w-0 flex-1">
@@ -640,33 +825,12 @@ export function Dashboard() {
               }}
               refreshing={refreshing}
               showFilters={view !== "events"}
-              onStartEvent={liveEvent ? undefined : () => setStartSheetOpen(true)}
+              onStartEvent={liveEvent ? undefined : () => openStartSheet()}
             />
           </div>
           <div key={view} className="animate-fade-up mx-auto w-full max-w-6xl">
-            {loadError && empty ? (
-              <Card>
-                <EmptyState
-                  icon={<Alert size={24} />}
-                  title="Couldn't load your data"
-                  message="We couldn't reach the spending API. Check that the dashboard is configured with BigQuery credentials, then retry."
-                />
-                <div className="flex justify-center pb-8">
-                  <Button variant="primary" onClick={() => load(true)}>
-                    Retry
-                  </Button>
-                </div>
-              </Card>
-            ) : loading ? (
-              <LoadingState />
-            ) : empty ? (
-              <Card>
-                <EmptyState
-                  icon={<Alert size={24} />}
-                  title="No spending data yet"
-                  message="Once the pipeline syncs transactions into BigQuery, your spending and budgets will appear here."
-                />
-              </Card>
+            {blocked ? (
+              blocked
             ) : view === "overview" ? (
               <OverviewView
                 month={effectiveMonth}
@@ -694,7 +858,7 @@ export function Dashboard() {
                 onSelect={setSelectedEventId}
                 version={dataVersion}
                 accountLabel={accountLabel}
-                onStart={() => setStartSheetOpen(true)}
+                onStart={() => openStartSheet()}
                 onUpdate={handleUpdateEvent}
                 onDelete={handleDeleteEvent}
                 onRemoveTransaction={handleRemoveFromEvent}
@@ -716,24 +880,7 @@ export function Dashboard() {
       </div>
 
       <BottomNav active={view} onSelect={setView} />
-      <TransactionsDrawer
-        target={drawer}
-        onClose={() => setDrawer(null)}
-        version={dataVersion}
-        pending={pending}
-        onToggleIgnore={handleToggleIgnore}
-        onTagCategory={handleTagCategory}
-        events={eventList}
-        onMoveToEvent={handleMoveToEvent}
-      />
-      {startSheetOpen && (
-        <StartEventSheet
-          accountOptions={accountOptions}
-          onClose={() => setStartSheetOpen(false)}
-          onCreate={handleCreateEvent}
-        />
-      )}
-      <Toast toast={toast} onDismiss={() => setToast(null)} />
+      {overlays}
     </div>
   );
 }

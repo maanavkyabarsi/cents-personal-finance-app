@@ -13,7 +13,7 @@ import {
   prettyCategory,
 } from "@/lib/format";
 import type { EventDetail, EventRecord, EventTransaction } from "@/lib/types";
-import { Alert, Calendar, CategoryIcon, ChevronRight, Inbox, Plus } from "../icons";
+import { Alert, Calendar, CategoryIcon, ChevronRight, Inbox, Plus, Refresh } from "../icons";
 import { Button, Card, EmptyState, SectionHeading, Skeleton, cx } from "../primitives";
 
 export type EventPatch = Partial<{
@@ -34,6 +34,8 @@ export function EventsView({
   onUpdate,
   onDelete,
   onRemoveTransaction,
+  onRefresh,
+  refreshing,
 }: {
   events: EventRecord[] | null;
   selectedId: string | null;
@@ -44,6 +46,9 @@ export function EventsView({
   onUpdate: (id: string, patch: EventPatch) => Promise<boolean>;
   onDelete: (id: string) => Promise<boolean>;
   onRemoveTransaction: (transactionId: string) => Promise<boolean>;
+  // Shows a refresh button in the event header; Classic has one in its page header.
+  onRefresh?: () => void;
+  refreshing?: boolean;
 }) {
   if (selectedId) {
     return (
@@ -59,13 +64,15 @@ export function EventsView({
           return ok;
         }}
         onRemoveTransaction={onRemoveTransaction}
+        onRefresh={onRefresh}
+        refreshing={refreshing}
       />
     );
   }
 
   if (events === null) {
     return (
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 y2k:xl:grid-cols-2">
         {Array.from({ length: 3 }).map((_, i) => (
           <Card key={i} className="p-5">
             <Skeleton className="h-4 w-32" />
@@ -95,27 +102,27 @@ export function EventsView({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 y2k:xl:grid-cols-2">
       {events.map((e) => (
         <button
           key={e.event_id}
           onClick={() => onSelect(e.event_id)}
-          className="group flex w-full cursor-pointer flex-col rounded-2xl border border-border bg-surface p-5 text-left shadow-[var(--shadow-sm)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]"
+          className="ui-card group flex w-full cursor-pointer flex-col rounded-2xl border border-border bg-surface p-5 text-left shadow-[var(--shadow-sm)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]"
         >
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold text-text">{e.name}</p>
+              <p className="truncate font-semibold text-text y2k:font-serif y2k:text-2xl y2k:font-normal">{e.name}</p>
               <p className="tnum truncate text-sm text-muted">{eventRangeLabel(e.start_date, e.end_date)}</p>
             </div>
             {e.live && (
-              <span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary">Live</span>
+              <span className="rounded-full bg-primary-soft px-2.5 py-1 y2k:bg-accent-soft y2k:text-accent text-xs font-medium text-primary">Live</span>
             )}
             <ChevronRight
               size={18}
               className="shrink-0 text-subtle transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-muted"
             />
           </div>
-          <p className="tnum mt-4 text-2xl font-semibold tracking-tight text-text">{currencyCents(e.total)}</p>
+          <p className="tnum mt-4 text-2xl font-semibold tracking-tight text-text y2k:font-serif y2k:text-5xl y2k:font-normal">{currencyCents(e.total)}</p>
           <p className="mt-0.5 text-xs text-muted">
             {e.transaction_count} transaction{e.transaction_count === 1 ? "" : "s"} ·{" "}
             {e.count_in_totals ? "also counted in monthly totals" : "kept out of monthly totals"}
@@ -134,6 +141,8 @@ function EventDetailView({
   onUpdate,
   onDelete,
   onRemoveTransaction,
+  onRefresh,
+  refreshing,
 }: {
   id: string;
   version: number;
@@ -142,6 +151,9 @@ function EventDetailView({
   onUpdate: (id: string, patch: EventPatch) => Promise<boolean>;
   onDelete: (id: string) => Promise<boolean>;
   onRemoveTransaction: (transactionId: string) => Promise<boolean>;
+  // Shows a refresh button in the event header; Classic has one in its page header.
+  onRefresh?: () => void;
+  refreshing?: boolean;
 }) {
   const [result, setResult] = useState<{ id: string; data: EventDetail | null } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -227,10 +239,10 @@ function EventDetailView({
         {back}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="truncate text-xl font-semibold text-text">
+            <h2 className="truncate text-xl font-semibold text-text y2k:font-serif y2k:text-5xl y2k:font-normal y2k:leading-tight">
               {event.name}
               {event.live && (
-                <span className="ml-2 rounded-full bg-primary-soft px-2.5 py-1 align-middle text-xs font-medium text-primary">
+                <span className="ml-2 rounded-full bg-primary-soft px-2.5 py-1 y2k:bg-accent-soft y2k:text-accent align-middle text-xs font-medium text-primary">
                   Live
                 </span>
               )}
@@ -243,6 +255,11 @@ function EventDetailView({
             </p>
           </div>
           <div className="flex gap-2">
+            {onRefresh && (
+              <Button aria-label="Refresh data" disabled={refreshing} onClick={onRefresh} className="w-10 shrink-0 y2k:px-0!">
+                <Refresh size={16} className={cx(refreshing && "animate-spin")} />
+              </Button>
+            )}
             {event.live && (
               <Button disabled={busy} onClick={() => run(() => onUpdate(event.event_id, { end: true }))}>
                 End event
@@ -266,13 +283,13 @@ function EventDetailView({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-1">
           <p className="text-xs font-medium uppercase tracking-[0.08em] text-subtle">Total</p>
-          <p className="tnum mt-2 text-3xl font-semibold tracking-tight text-text">{currencyCents(event.total)}</p>
+          <p className="tnum mt-2 text-3xl font-semibold tracking-tight text-text y2k:font-serif y2k:text-6xl y2k:font-normal">{currencyCents(event.total)}</p>
           <p className="mt-1 text-xs text-muted">
             {event.transaction_count} transaction{event.transaction_count === 1 ? "" : "s"}
           </p>
 
           <p className="mt-5 text-xs font-medium uppercase tracking-[0.08em] text-subtle">Monthly totals</p>
-          <div className="mt-2 flex rounded-xl border border-border p-0.5" role="group" aria-label="Monthly totals">
+          <div className="mt-2 flex rounded-xl border border-border p-0.5 y2k:rounded-full" role="group" aria-label="Monthly totals">
             {([false, true] as const).map((counted) => (
               <button
                 key={String(counted)}
@@ -283,7 +300,7 @@ function EventDetailView({
                   run(() => onUpdate(event.event_id, { count_in_totals: counted }))
                 }
                 className={cx(
-                  "flex-1 cursor-pointer rounded-[10px] px-3 py-2 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+                  "flex-1 cursor-pointer rounded-[10px] y2k:rounded-full px-3 py-2 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
                   event.count_in_totals === counted
                     ? "bg-primary text-on-primary"
                     : "text-muted hover:text-text"
@@ -311,7 +328,7 @@ function EventDetailView({
                 return (
                   <li key={c.category} className="flex items-center gap-3">
                     <span
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg y2k:text-text!"
                       style={{ background: `${meta.color}1f`, color: meta.color }}
                       aria-hidden
                     >
@@ -324,7 +341,7 @@ function EventDetailView({
                       </div>
                       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2">
                         <div
-                          className="h-full rounded-full"
+                          className="h-full rounded-full y2k:bg-[image:var(--chrome)]!"
                           style={{ width: `${(c.spent / maxCat) * 100}%`, background: meta.color, opacity: 0.8 }}
                         />
                       </div>
@@ -343,7 +360,7 @@ function EventDetailView({
                   <div
                     key={d.date}
                     title={`${dayLabel(d.date)}: ${currencyCents(d.spent)}`}
-                    className="min-w-[3px] flex-1 rounded-t bg-primary opacity-70"
+                    className="min-w-[3px] flex-1 rounded-t bg-primary opacity-70 y2k:bg-[image:var(--chrome)]!"
                     style={{ height: `${Math.max((d.spent / maxDaily) * 100, 4)}%` }}
                   />
                 ))}
